@@ -1,109 +1,84 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 typedef struct Node {
     char ch;
     struct Node *next;
 } Node;
 
-Node *create_node(char ch) {
-    Node *new_node = (Node *)malloc(sizeof(Node));
-    if (new_node == NULL) {
-        return NULL;
+Node* find(Node *head, char c) {
+    Node *cur = head;
+
+    while (cur != NULL) {
+        if (cur->ch == c)
+            return cur;
+
+        cur = cur->next;
     }
-    new_node->ch = ch;
-    new_node->next = NULL;
-    return new_node;
+
+    return NULL;
 }
 
-void append_node(Node **head, Node **tail, char ch) {
-    Node *new_node = create_node(ch);
-    if (new_node == NULL) return;
-    
-    if (*head == NULL) {
-        *head = new_node;
-        *tail = new_node;
-    } else {
-        (*tail)->next = new_node;
-        *tail = new_node;
-    }
+Node* insert(Node *head, char c) {
+
+    Node *newNode = (Node*)malloc(sizeof(Node));
+    newNode->ch = c;
+    newNode->next = NULL;
+
+    if (head == NULL)
+        return newNode;
+
+    Node *cur = head;
+
+    while (cur->next != NULL)
+        cur = cur->next;
+
+    cur->next = newNode;
+
+    return head;
 }
 
-void print_list(Node *head) {
-    Node *curr = head;
-    int first = 1;
-    int count = 0;
-    
-    while (curr != NULL) {
-        if (!first) {
-            printf(", ");
-        }
-        
-     
-        if (count % 10 == 0 && count != 0) {
-            printf("\n");
-        }
-    
-        switch (curr->ch) {
-            case '\n':
-                printf("'\\n'");
-                break;
-            case '\t':
-                printf("'\\t'");
-                break;
-            case ' ':
-                printf("' '");
-                break;
-            case '\\':
-                printf("'\\\\'");
-                break;
-            case '\'':
-                printf("'\\''");
-                break;
-            default:
-                printf("'%c'", curr->ch);
-        }
-        
-        first = 0;
-        curr = curr->next;
-        count++;
-    }
-    printf("\n");
-}
+int main() {
 
-void free_list(Node *head) {
-    Node *curr = head;
-    while (curr != NULL) {
-        Node *temp = curr;
-        curr = curr->next;
-        free(temp);
-    }
-}
+    FILE *fp = fopen(__FILE__, "r");
 
-int main(void) {
-    FILE *fp;
-    int c;
-    Node *head = NULL;
-    Node *tail = NULL;
-
-    fp = fopen("main.c", "r");
     if (fp == NULL) {
-        printf("Can't open main.c \n");
+        printf("Cannot open file\n");
         return 1;
     }
 
+    Node *head = NULL;
+    char c;
 
     while ((c = fgetc(fp)) != EOF) {
-        append_node(&head, &tail, (char)c);
+
+        Node *node = find(head, c);
+
+        if (node == NULL) {
+            head = insert(head, c);
+        }
     }
 
     fclose(fp);
 
-    print_list(head);
+    Node *cur = head;
 
+    while (cur != NULL) {
 
-    free_list(head);
-    
+        if (cur->ch == '\n')
+            printf("\\n");
+        else if (cur->ch == '\t')
+            printf("\\t");
+        else
+            printf("%c", cur->ch);
+
+        if (cur->next != NULL)
+            printf(",");
+
+        cur = cur->next;
+    }
+
+    printf("\n");
+
     return 0;
 }
